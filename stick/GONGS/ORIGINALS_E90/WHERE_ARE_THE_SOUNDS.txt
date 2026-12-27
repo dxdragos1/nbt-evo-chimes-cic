@@ -1,3 +1,0 @@
-The 4 sound files are NOT in this repository (they are BMW audio).
-Get the ready-to-use package with the sounds from the SpoolStreet thread:
-https://www.spoolstreet.com/threads/11799/
