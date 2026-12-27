@@ -5,9 +5,9 @@ No menu, no coding, no E-Sys: plug in the stick and it installs by itself, with 
 
 ![Install screen](docs/install-screen.png)
 
-> **The sound files are not in this repository** (they are BMW audio).
-> Download the ready-to-use package (with the sounds) from the SpoolStreet thread:
-> https://www.spoolstreet.com/threads/11799/
+> **Download:** [NBT.Evo.Chimes.1.0.zip](https://github.com/dxdragos1/nbt-evo-chimes-cic/releases/download/v1.0/NBT.Evo.Chimes.1.0.zip): the complete stick package (scripts + sounds), ready to use.
+> It is also attached in the SpoolStreet thread: https://www.spoolstreet.com/threads/11799/
+> The `stick` folder of this repository holds the same files.
 
 **Bug reports are very welcome!** If something doesn't work on your car, open an [Issue](../../issues) or reply in the forum thread, with your car model, CIC software version and the log files from the stick. I'm also looking forward to your reviews: tell me how it works on your car.
 
@@ -33,7 +33,7 @@ No menu, no coding, no E-Sys: plug in the stick and it installs by itself, with 
 If a CIC is missing one of the files or has no space on the flash, the installer stops with **FAILED** before writing anything.
 
 ## Install
-1. Unzip the package from the forum and copy `copie_scr.sh`, `INSTALL` and `GONGS` to the root of a FAT32 USB stick.
+1. Unzip the package and copy `copie_scr.sh`, `INSTALL` and `GONGS` to the root of a FAT32 USB stick.
 2. Start the car and wait until the CIC is fully up.
 3. Plug in the stick. The screen shows CHECKING → SAVING THE ORIGINAL SOUNDS → WRITING → **INSTALLED**.
 4. Remove the stick and restart the CIC (hold the volume knob for ~25 s).
@@ -54,6 +54,8 @@ After a run, the stick has `INSTALL.TXT`, `GONG.TXT` and `SPLASH.TXT`. If someth
 | `stick/copie_scr.sh` | Start script run by the CIC from the stick (encoded, as the CIC expects it) |
 | `stick/INSTALL/gong.sh` | The installer: checks, backup, write, restore |
 | `stick/INSTALL/splash` | The install screen (SH4 binary for the CIC) |
+| `stick/GONGS/NEW` | The 4 NBT Evo sounds that get installed |
+| `stick/GONGS/ORIGINALS_E90` | Stock CIC sounds, used by restore only if your own backup is missing |
 | `source/copie_scr.plain.sh` | `copie_scr.sh` in plain text, to read what it does |
 | `source/splash.c`, `FontGen.cs`, `build_splash.ps1` | Source and build script of the install screen |
 
@@ -61,6 +63,6 @@ After a run, the stick has `INSTALL.TXT`, `GONG.TXT` and `SPLASH.TXT`. If someth
 Use at your own risk. This is not affiliated with or endorsed by BMW. "BMW", "CIC" and "NBT" are used only to describe what the software works with.
 
 ## License
-Code: MIT, see [LICENSE](LICENSE). The sound files are not covered and are not distributed here.
+Code: MIT, see [LICENSE](LICENSE). The sound files are BMW audio and are not covered by the MIT license.
 
 Made by **dxdragos1**.
