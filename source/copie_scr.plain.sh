@@ -1,18 +1,11 @@
 #!/bin/ksh
-# NBT Evo chimes for CIC v1.0.1, USB stick (by dxdragos1, 2026.12.28). Encoded as copie_scr.sh; plug the stick in after the CIC has started.
-# A menu on the CIC screen, driven with the iDrive knob (INSTMENU/instmenu: the Volume Popup 1.1 menu, itself the install
-# menu of the CarPlay stick by josemalm32 / jmalm / scrypt_tokens, PolyForm Noncommercial, see INSTMENU-NOTICE.md):
-#   Install chimes    the 4 NBT Evo chimes                                            (menu choice cpl; also picked
-#                     by the menu after 59 s without a choice, and when the menu cannot run or ends without a choice)
-#   Original chimes   this CIC's own sounds back                                       (menu choice both)
-#   Close             nothing is done                                                   (menu choice cancel)
-# The menu counts down 60 s (bottom right, from /tmp/inst_logs "DONE <s>", following the shell's clock SECONDS).
-# RESTORE.TXT in the stick's root: the original sounds back at once, no menu.
-# Without the menu (INSTMENU missing): direct install with our own screen INSTALL/splash.
-# The stick is found wherever the CIC mounts it (/fs/usb0, /mnt/umass..., ...); /fs/usb0 is linked to it in RAM only
-# (ln -sP) when it is not there, for the menu (it writes /fs/usb0/INSTMENU.TXT).
-# Reports on the stick: INSTALL.TXT (this script), GONG.TXT (the write), INSTMENU.TXT (the menu), SPLASH.TXT (the
-# screen without menu). The CIC is never restarted.
+# Chime styles for CIC v1.1.0 by KClemente, from NBT Evo chimes v1.0.1 by dxdragos1. Encoded as copie_scr.sh; plug in after the CIC started.
+# Menu (INSTMENU/instmenu, patched; from the CarPlay stick by josemalm32 / jmalm / scrypt_tokens, PolyForm Noncommercial):
+#   BMW, BMW i, MINI, Rolls-Royce   the 4 sounds of GONGS/SETS/<style>   (choices bmw bmwi mini rr)
+#   Original chimes                 this CIC's own sounds back           (choice both)
+#   Close, or no choice in 59 s     nothing is done                      (choice cancel)
+# Without menu: RESTORE.TXT in the root = originals back; CHIMES.TXT with BMW, BMW i, MINI or Rolls-Royce = that style.
+# Reports on the stick: INSTALL.TXT, GONG.TXT, INSTMENU.TXT, SPLASH.TXT. The CIC is never restarted.
 PATH=/bin:/usr/bin:/sbin:/usr/sbin:/opt/bin:/mnt/EFS_RO/opt/bin:/mnt/EFS_RO/bin:/proc/boot
 export PATH
 umask 022
@@ -28,7 +21,7 @@ P=/tmp/gong_progress
 M=/tmp/instmenu
 CHOICE=/tmp/inst_choice
 PR=/tmp/inst_progress
-echo "NBT Evo chimes for CIC v1.0.1 by dxdragos1 2026.12.28" > "$LOG" || exit 80
+echo "Chime styles for CIC v1.1.0 by KClemente (from v1.0.1 by dxdragos1)" > "$LOG" || exit 80
 exec >> "$LOG" 2>&1
 date 2>/dev/null
 echo "USB $USB"
@@ -40,10 +33,22 @@ rm -f "$P" "$CHOICE" "$PR" /tmp/inst_reboot /tmp/inst_logs
 MP=
 SPLASH=
 A=
+SET=
 
 if [ -f "$USB/RESTORE.TXT" ]; then
  A=restore
  echo "RESTORE.TXT: no menu"
+elif [ -f "$USB/CHIMES.TXT" ]; then
+ L=
+ read L < "$USB/CHIMES.TXT"
+ case "$L" in
+ *[Mm][Ii][Nn][Ii]*) SET=MINI ;;
+ *[Bb][Mm][Ww][Ii]* | *[Bb][Mm][Ww]?[Ii]*) SET=BMWI ;;
+ *[Bb][Mm][Ww]*) SET=BMW ;;
+ *[Rr][Oo][Ll][Ll][Ss]* | [Rr][Rr]*) SET=RR ;;
+ esac
+ [ -n "$SET" ] && A=install
+ echo "CHIMES.TXT: ${SET:-not a known style, nothing done}"
 elif [ -f "$USB/INSTMENU/instmenu" ] && cp "$USB/INSTMENU/instmenu" "$M" && chmod 755 "$M"; then
  # bottom right of the menu: the countdown (the menu shows "DONE <n>" of this file as "Auto install in <n>s")
  LEFT=60
@@ -72,23 +77,24 @@ elif [ -f "$USB/INSTMENU/instmenu" ] && cp "$USB/INSTMENU/instmenu" "$M" && chmo
  [ -s "$CHOICE" ] && read CH < "$CHOICE"
  echo "CHOICE ${CH:-(the menu ended without one)} after $n s"
  if [ -z "$CH" ]; then
-  # no answer from the menu (no iDrive knob on this car, or it hangs): install anyway
+  # no answer from the menu (no iDrive knob on this car, or it hangs): nothing is changed
   if kill -0 "$MP" 2>/dev/null; then kill "$MP" 2>/dev/null; sleep 2; echo "MENU_STOPPED (no choice after $n s)"; fi
-  CH=auto
+  CH=cancel
  fi
  case "$CH" in
- cpl | aa) A=install ;;
+ bmw) SET=BMW ;;
+ bmwi) SET=BMWI ;;
+ mini) SET=MINI ;;
+ rr) SET=RR ;;
  both) A=restore ;;
- auto) A=install; echo "AUTO_INSTALL" ;;
- *) A= ;;
  esac
+ [ -n "$SET" ] && A=install
  # the menu shows the progress of $P from here on
- if [ "$A" = install ]; then echo "SEG 0 100 $P NBT EVO CHIMES" > "$PR"; elif [ -n "$A" ]; then echo "SEG 0 100 $P ORIGINAL CHIMES" > "$PR"; fi
+ if [ "$A" = install ]; then echo "SEG 0 100 $P $SET CHIMES" > "$PR"; elif [ -n "$A" ]; then echo "SEG 0 100 $P ORIGINAL CHIMES" > "$PR"; fi
 else
- A=install
- echo "NO_MENU: direct install"
+ echo "NO_MENU: nothing done (CHIMES.TXT chooses a style without the menu)"
 fi
-echo "ACTION ${A:-nothing}"
+echo "ACTION ${A:-nothing} $SET"
 flush
 
 # no menu: our own install screen
@@ -97,7 +103,7 @@ if [ -n "$A" ] && [ -z "$MP" ]; then
  [ "$A" = restore ] && SM=r
  prog "2 STARTING"
  if [ -f "$T/splash" ] && cp "$T/splash" /tmp/gong_splash && chmod 755 /tmp/gong_splash; then
-  LD_LIBRARY_PATH=/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH /tmp/gong_splash $SM "$P" /tmp/gong_splash.log "NBT EVO CHIMES 1.0.1" </dev/null >/dev/null 2>&1 &
+  LD_LIBRARY_PATH=/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH /tmp/gong_splash $SM "$P" /tmp/gong_splash.log "${SET:-ORIGINAL} CHIMES" </dev/null >/dev/null 2>&1 &
   SPLASH=1
   echo "SPLASH_STARTED"
  else
@@ -108,7 +114,7 @@ fi
 if [ -n "$A" ]; then
  prog "2 STARTING"
  flush
- GONG_USB="$USB" GONG_PROGRESS="$P" ksh "$T/gong.sh" "$A" >> "$USB/GONG.TXT" 2>&1
+ GONG_SET="${SET:-BMW}" GONG_USB="$USB" GONG_PROGRESS="$P" ksh "$T/gong.sh" "$A" >> "$USB/GONG.TXT" 2>&1
  R=$?
  echo "GONG_EXIT $R"
  L=

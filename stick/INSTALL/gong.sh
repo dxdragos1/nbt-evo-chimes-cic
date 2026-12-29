@@ -1,4 +1,10 @@
 #!/bin/ksh
+# Chime styles v1.1.0 by KClemente, MODIFIED from dxdragos1's v1.0.1: choice of 4 chime styles, and a backup that is never overwritten.
+#   GONG_SET=BMW|BMWI|MINI|RR says which folder of GONGS/SETS "install" writes (default BMW).
+#   GONGS/LAST keeps a copy of what was installed last, so our own sounds are always known as ours, even when the
+#   files in GONGS/SETS are changed later. An original already on the hard disk is kept, whatever is on the CIC now.
+# The notes below are those of v1.0.1; where they say GONGS/NEW, read GONGS/SETS/<style>.
+#   GONGS/NEW still holds the v1.0.1 sounds, only to recognise them on a CIC that has them.
 # NBT Evo chimes for CIC v1.0.1 (by dxdragos1): puts the 4 changed chime sounds into the CIC, or puts the originals back.
 # The PDC (parking sensor) sounds are not part of v1.0.1: they stay the CIC's own and are never touched.
 #   ksh gong.sh install   GONGS/NEW/*.wav -> /mnt/EFS_RO/wave (same names)
@@ -34,7 +40,11 @@ USB=${GONG_USB:-/fs/usb0}
 FLASH=/mnt/EFS_RO
 W=$FLASH/wave
 G="$USB/GONGS"
-NEW="$G/NEW"
+SET=${GONG_SET:-BMW}
+case "$SET" in BMW|BMWI|MINI|RR) ;; *) echo "UNKNOWN STYLE $SET"; echo "ERR UNKNOWN STYLE - SEE GONG.TXT" > "${GONG_PROGRESS:-/tmp/gong_progress}"; exit 2;; esac
+SETS="$G/SETS"
+NEW="$SETS/$SET"
+LAST="$G/LAST"
 BK="$G/BACKUP_CIC"
 ORIG="$G/ORIGINALS_E90"
 # the new chimes of earlier versions (v1.0: 02_RevG and 13_CCG were louder): known as ours, never taken for originals
@@ -48,7 +58,7 @@ PFILES="PopupGng.so PopupGng.xml PopupGng.manifest"
 PSRC="$USB/INSTALL/PLUGIN"
 FILES="13_CCG_22050_Lo.wav 02_RevG_22050_3x_Lo.wav 11_DG_22050_Lo.wav 04_IMG_22050_3x_Lo.wav"
 P=${GONG_PROGRESS:-/tmp/gong_progress}
-echo "=== gong.sh $1 (NBT Evo chimes for CIC v1.0.1 by dxdragos1, 2026.12.28) from $USB"
+echo "=== gong.sh $1 (NBT Evo chimes for CIC v1.0.1 by dxdragos1, 2026.12.28; Chime styles v1.1.0 by KClemente) from $USB, style $SET"
 prog() { echo "$*" > "$P"; }
 flush() { /bin/sync 2>/dev/null; sync 2>/dev/null; }
 RW=0
@@ -57,10 +67,11 @@ fail() { echo "FAILED $*"; ro; flush; prog "ERR $* - SEE GONG.TXT"; exit 86; }
 size() { set -- $(ls -l "$1" 2>/dev/null); echo "$5"; }
 # all 4 files are in folder $1
 complete() { for F in $FILES; do [ -f "$1/$F" ] || return 1; done; return 0; }
-# the sound $1 on the CIC is one of our new chimes (this version or an earlier one)
-ours() { cmp -s "$W/$1" "$NEW/$1" 2>/dev/null || cmp -s "$W/$1" "$PREV/$1" 2>/dev/null; }
-# the files in folder $1 can be this CIC's originals: each sound on the CIC is that file, one of ours, or missing
-matches() { for F in $FILES; do [ -f "$W/$F" ] && [ -f "$1/$F" ] || continue; cmp -s "$W/$F" "$1/$F" || ours "$F" || return 1; done; return 0; }
+# the sound $1 on the CIC is one of our chimes (any style, the last installed ones, or v1.0 / v1.0.1)
+ours() { for D in "$SETS"/* "$LAST" "$G/NEW" "$PREV"; do cmp -s "$W/$1" "$D/$1" 2>/dev/null && return 0; done; return 1; }
+# the files in folder $1 can be this CIC's originals: each sound on the CIC is that file, one of ours, or missing,
+# or the file is the same as the original kept on the hard disk
+matches() { for F in $FILES; do [ -f "$W/$F" ] && [ -f "$1/$F" ] || continue; cmp -s "$W/$F" "$1/$F" || ours "$F" || cmp -s "$HBK/$F" "$1/$F" 2>/dev/null || return 1; done; return 0; }
 # copies $1 to $2 next to it, compares, renames (nothing to do when they are the same already)
 put() { cmp -s "$1" "$2" 2>/dev/null && return 0; rm -f "$2.part"; cp "$1" "$2.part" && cmp -s "$1" "$2.part" && mv -f "$2.part" "$2" && cmp -s "$1" "$2" || { rm -f "$2.part"; return 1; }; }
 mkd() { [ -d "$1" ] || mkdir "$1"; }
@@ -72,7 +83,7 @@ STICK=1
 [ "$USB" = "$HG" ] && STICK=
 
 case "$1" in
-install) SRC="$NEW"; WHAT="NEW CHIMES";;
+install) SRC="$NEW"; WHAT="$SET CHIMES";;
 restore)
  SRC=; WHAT="ORIGINALS"
  if complete "$HBK"; then SRC="$HBK"; echo "BACKUP_HDD complete"
@@ -141,6 +152,7 @@ if [ "$1" = install ]; then
  mkd "$BK" || fail "CANNOT MAKE BACKUP FOLDER"
  for F in $FILES; do
   if [ -f "$BK/$F" ]; then echo "BACKUP_EXISTS $F"; continue; fi
+  if [ -f "$HBK/$F" ]; then put "$HBK/$F" "$BK/$F" || fail "BACKUP FAILED $F"; echo "BACKUP_FROM_HDD $F"; continue; fi
   if ours "$F"; then echo "BACKUP_SKIPPED $F (the CIC already has a new sound)"; continue; fi
   put "$W/$F" "$BK/$F" || fail "BACKUP FAILED $F"
   echo "BACKUP $F"
@@ -153,13 +165,16 @@ if [ "$1" = install ]; then
   [ "$HOK" = 1 ] && { mkd "$HBK" || HOK=0; }
   if [ "$HOK" = 1 ]; then
    for F in $FILES; do
-    if ! ours "$F"; then
+    if [ -f "$HBK/$F" ]; then
+     # the first backup is the original: never replaced
+     echo "HDD_BACKUP_KEPT $F"
+    elif ! ours "$F"; then
      # the CIC still has its own sound: that is the original
      put "$W/$F" "$HBK/$F" && echo "HDD_BACKUP $F" || { echo "HDD_BACKUP_FAILED $F"; rm -f "$HBK/$F"; }
-    elif [ ! -f "$HBK/$F" ] && [ -f "$BK/$F" ]; then
+    elif [ -f "$BK/$F" ]; then
      put "$BK/$F" "$HBK/$F" && echo "HDD_BACKUP_FROM_STICK $F" || { echo "HDD_BACKUP_FAILED $F"; rm -f "$HBK/$F"; }
     else
-     echo "HDD_BACKUP_KEPT $F"
+     echo "HDD_BACKUP_NONE $F (no original known)"
     fi
    done
    if [ -n "$STICK" ] && [ -n "$PAGE" ]; then
@@ -235,6 +250,11 @@ if [ -n "$CLEAN" ]; then
  if [ -e "$PLUG/PopupGng.manifest" ]; then echo "PAGE_REMOVE_FAILED"; else echo "PAGE_REMOVED $PLUG"; fi
 fi
 ro
+# what is on the CIC now, for the next run (a problem here does not matter for the sounds)
+if [ "$1" = install ]; then
+ mkd "$LAST"
+ for F in $FILES; do put "$SRC/$F" "$LAST/$F" || echo "LAST_FAILED $F"; done
+fi
 ls -l "$W"
 echo "DONE $WHAT: $N changed"
 # for the iDrive page: which of the two is on now

@@ -1,0 +1,8 @@
+# The CIC's shell can't run scripts with Windows line endings: always LF, also on a Windows checkout.
+*.sh text eol=lf
+# Encoded or binary: never converted.
+stick/copie_scr.sh binary
+stick/INSTALL/splash binary
+stick/INSTMENU/instmenu binary
+*.wav binary
+*.png binary
