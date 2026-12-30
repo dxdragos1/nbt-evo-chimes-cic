@@ -407,12 +407,36 @@ probe() {
  return 1
 }
 
+# the known flashit: every byte is the one of flashit.ref, only the 4 bytes at 0x80 may differ. They are the load address
+# (p_paddr) that the image builder writes for the place in the image, so they change with the CIC's software; the
+# program does not use them (F10 and E90: the same program, only this address differs). cmp counts the bytes from 1.
+tool_ok() {
+ size_of "$1"
+ [ "$SIZE" = 13707 ] || { say "$1: ${SIZE:-missing} bytes, not 13707"; return 1; }
+ cmp -s "$1" "${PX}flashit.ref" && return 0
+ rm -f "${T}d"
+ cmp -l "$1" "${PX}flashit.ref" > "${T}d" 2>&1
+ RC=$?
+ ND=0
+ [ $RC = 1 ] || ND=99
+ while read A1 B1 C1 D1; do
+  case "$A1" in
+  129 | 130 | 131 | 132) [ -n "$C1" ] && [ -z "$D1" ] && ND=$((ND + 1)) || ND=99 ;;
+  *) ND=99 ;;
+  esac
+  [ $ND -gt 4 ] && { say "$1: first other difference: $A1 $B1 $C1 $D1"; break; }
+ done < "${T}d"
+ rm -f "${T}d"
+ [ $ND -ge 1 ] && [ $ND -le 4 ] || return 1
+ say "$1: the known program, other load address"
+}
+
 # FL: flashit, the CIC's known one, as a copy in the RAM (recovery: also another one that passes the test)
 get_flashit() {
  FL=
  rm -f "${T}flashit"
- if [ -f /bin/flashit ] && cmp -s /bin/flashit "${PX}flashit.ref"; then
-  cp /bin/flashit "${T}flashit" && chmod 755 "${T}flashit" && cmp -s "${T}flashit" "${PX}flashit.ref" || { say "copy of flashit failed"; return 1; }
+ if [ -f /bin/flashit ] && tool_ok /bin/flashit; then
+  cp /bin/flashit "${T}flashit" && chmod 755 "${T}flashit" && cmp -s "${T}flashit" /bin/flashit || { say "copy of flashit failed"; return 1; }
   FL=${T}flashit
   probe && { say "flashit: known"; return 0; }
   FL=
@@ -702,7 +726,7 @@ remove_page() {
 }
 
 do_install() {
- say "== INSTALL $VER"
+ say "== INSTALL $VER (build 2)"
  prog "2 DO NOT PANIC IF IT TAKES A LITTLE LONGER"
  sleep 3
  prog "3 CHECKING THE FILES ON THE USB"
