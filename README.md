@@ -1,79 +1,93 @@
-# NBT Evo chimes for BMW CIC – USB installer v1.0.1
+# BMW Chimes V2.0 for BMW CIC – USB installer
 
-Replaces the 4 main CIC chimes (gongs) with the NBT Evo sounds, from a USB stick.
-No coding, no E-Sys: plug in the stick and pick **Install chimes** or **Original chimes** with the iDrive knob.
+(formerly NBT Evo chimes for CIC)
 
-![Install screen](docs/install-screen.png)
+Install once from a USB stick, then pick the chimes in the CIC itself: **Settings > Chimes**. V2.0 also adds the **G-series PDC (parking sensor) sounds**.
+No coding, no E-Sys.
 
-> **Download:** [NBT.Evo.Chimes.1.0.1.zip](https://github.com/dxdragos1/nbt-evo-chimes-cic/releases/download/v1.0.1/NBT.Evo.Chimes.1.0.1.zip): the complete stick package (scripts + sounds), ready to use.
-> It is also attached in the SpoolStreet thread: https://www.spoolstreet.com/threads/11799/
-> The `stick` folder of this repository holds the same files.
+<img src="docs/chime-set-menu.png" width="380" alt="Settings > Chimes: chime set"> <img src="docs/pdc-sounds-menu.jpg" width="380" alt="Settings > Chimes: PDC sounds">
 
-**Bug reports are very welcome!** If something doesn't work on your car, open an [Issue](../../issues) or reply in the forum thread, with your car model, CIC software version and the log files from the stick. I'm also looking forward to your reviews: tell me how it works on your car.
+> **Download:** [BMW-Chimes-V2.0-by-dxdragos1.zip](https://github.com/dxdragos1/nbt-evo-chimes-cic/releases/download/v2.0/BMW-Chimes-V2.0-by-dxdragos1.zip): the complete stick package (scripts + sounds), ready to use.
+> Forum thread on SpoolStreet: https://www.spoolstreet.com/threads/11799/
 
-## Links
-- Release thread on SpoolStreet: https://www.spoolstreet.com/threads/11799/
-- My other CIC project, NBT style volume popup: https://www.spoolstreet.com/threads/cic-custom-volume-popup-nbt-style.11798/
+## What it does
+- New page in the CIC: **Settings > Chimes**
+  - **Chime set:** BMW G-series / BMW i / MINI / Rolls-Royce / Original
+  - **PDC sounds:** G-series on / off (off = your original PDC sounds)
+- Replaces the 4 main chimes (door/belt/info gongs, in `/mnt/EFS_RO/wave`) with the set you pick. All sets are made from the original sound files, by KClemente.
+- **G-series PDC sounds**, stored inside the CIC's boot image. The installer reads the image of **your** CIC, checks it completely and refuses any image it does not fully understand; then you still get the chimes and the page.
+  - Your start picture stays the same. The new sounds take the place of the spare start picture your CIC never shows (the one for the other screen size), which becomes black. The original PDC sounds stay in the image. Uninstall brings the spare picture back.
+- Frees about 1.1 MB of flash: moves the DAB and Sirius radio programs to the CIC's hard disk (`/mnt/hbdebug/flash_backup/efs`). Missing, in use or unknown ones are left alone and the install goes on.
+- Install menu on the CIC screen: **Install / Uninstall / Close**. Without a choice it installs by itself after 30 s.
+- If the install menu is not supported on your CIC, the chimes and the page are installed anyway, without the PDC sounds.
+- Backs up your original sounds before writing, compares every file, and puts the old ones back if something fails.
 
-## Features
-- Replaces 4 sound files every CIC has, in `/mnt/EFS_RO/wave`, keeping the same names. Nothing else is added, deleted or changed.
-- Install menu on the CIC screen, driven with the iDrive knob: **Install chimes / Original chimes / Close**. If nothing is picked within 60 s, it installs.
-- Backs up **your car's** original sounds before writing anything: to the stick (`GONGS/BACKUP_CIC`) and, when the CIC has its hard disk, to `/mnt/hbdebug/gng/backup`.
-- Every file is written as `.new`, compared, renamed and compared again. If something fails, the files already changed are put back.
-- The flash is writable only while the 4 files are written, then read only again.
-- Updating from v1.0: just run v1.0.1, it recognises the v1.0 chimes.
+![Install menu](docs/install-menu-v2.0.png)
 
-## Tested on
-| Car | Head unit | Software |
-|-----|-----------|----------|
-| E90 | CIC Professional | K10185A |
-| F10 | CIC High | M12051A, HMI B1107-501-1123Q (v1.0.1 menu) |
-| F30 | CIC | – |
+*(install menu, drawn on a PC)*
 
-If a CIC is missing one of the files or has no space on the flash, the installer stops with **FAILED** before writing anything.
+## Read before installing
+- **The install takes a bit longer than before, because the flash is being written.** The bar can stay in one place for a while: do not panic, do not switch the CIC off and do not pull the stick until it says it is done.
+- **Do NOT use V2.0 if you listen to DAB or Sirius radio.** Their programs are moved out of the flash and Uninstall does not put them back.
+- Take the stick out when it is done, otherwise it installs again at the next start.
+- Keep the folder `CHIMES/CAR` from the stick and copy it to your computer. It holds your own CIC's boot image parts, needed for a repair. It belongs to your car only: do not share it.
 
 ## Install
-1. Unzip the package and copy everything (`copie_scr.sh`, `INSTALL`, `INSTMENU`, `GONGS`) to the root of a FAT32 USB stick.
+1. Unzip and copy everything to the root of a FAT32 USB stick.
 2. Start the car and wait until the CIC is fully up.
-3. Plug in the stick. The menu shows up: choose **Install chimes** (or wait 60 s) and wait for the end.
-4. Remove the stick and restart the CIC (hold the volume knob for ~25 s).
+3. Plug in the stick and choose **Install** (or wait 30 s).
+4. When it is done, remove the stick and restart the CIC (hold the volume knob for ~25 s).
+5. Pick your chimes in **Settings > Chimes**.
+6. The PDC sounds change only after the CIC has slept completely (lock the car, about 20 minutes), not after a restart.
 
-## Get the original sounds back
-Plug in the stick and choose **Original chimes** in the menu, then restart the CIC.
-Without the menu: put an empty file named `RESTORE.TXT` in the root of the stick and plug it in.
-The originals come from your own backup (hard disk, then `GONGS/BACKUP_CIC` on the stick). **Keep that folder.**
+It installs over the older versions.
 
-## Not included yet
-The NBT Evo PDC (parking sensor) sounds. Your PDC beeps stay the CIC's original ones.
+## Get everything original back
+- Only the sounds: choose **Original** in Settings > Chimes.
+- Everything: plug in the stick and choose **Uninstall** (or put an empty `UNINSTALL.TXT` in the root of the stick), then remove the stick and restart the CIC. DAB / Sirius stay on the hard disk.
+
+## Tested on
+| Car | Head unit | What |
+|-----|-----------|------|
+| F10 | CIC High, M12051A, HMI B1107-501-1123Q | chimes, Settings page, PDC sounds |
+| E90 (K10185A), F10 (M12162A), F30 | CIC | v1.x, chimes only |
+
+The final V2.0 package (new 30 s automatic install) was tested on a PC only so far. Feedback from your cars is welcome!
+
+This may be the last version, if no other bugs show up.
+
+## Bug reports
+Open an [Issue](../../issues) or reply in the forum thread, with your car model, CIC software version and `CHIMES.TXT` and `INSTMENU.TXT` from the stick. Do not post the `CHIMES/CAR` folder.
 
 ## Changelog
-- **v1.0.1**: install menu with the iDrive knob; backup also on the CIC's hard disk; 02_RevG and 13_CCG 4.5 dB quieter (about as loud as the originals); restore works when a sound is missing on the CIC; a `BACKUP_CIC` from another car is never used (moved to `GONGS/BACKUP_OTHER_CIC_n`). Thanks to everyone on SpoolStreet for testing and suggestions.
+- **V2.0**: chimes selectable in Settings > Chimes; BMW i, MINI and Rolls-Royce sets; G-series PDC sounds; Uninstall in the menu; DAB / Sirius moved to the hard disk to free flash; automatic install after 30 s; installs the chimes also when the install menu is not supported.
+- **v1.1.0** (forum only): all chime sets from the original sound files, by KClemente.
+- **v1.0.1**: install menu with the iDrive knob; backup also on the CIC's hard disk; 02_RevG and 13_CCG 4.5 dB quieter; safer restore.
 - **v1.0**: first release.
-
-## Logs
-After a run, the stick has `INSTALL.TXT`, `GONG.TXT` and `INSTMENU.TXT` (`SPLASH.TXT` when the screen without menu is used). If something goes wrong, attach them to an [Issue](../../issues) or post them in the forum thread, together with your car and CIC software version.
 
 ## Repository layout
 | Path | What it is |
 |------|------------|
-| `stick/copie_scr.sh` | Start script run by the CIC from the stick (encoded, as the CIC expects it) |
-| `stick/INSTALL/gong.sh` | The installer: checks, backup, write, restore |
-| `stick/INSTALL/splash` | The install screen without menu (SH4 binary for the CIC) |
-| `stick/INSTMENU/instmenu` | The install menu (SH4 binary for the CIC, see Third-party below) |
-| `stick/GONGS/NEW` | The 4 NBT Evo sounds that get installed |
-| `stick/GONGS/PREV_1.0` | The two louder v1.0 sounds, so v1.0.1 recognises an earlier install |
-| `stick/GONGS/ORIGINALS_E90` | Stock CIC sounds, used by restore only if your own backup is missing |
-| `source/copie_scr.plain.sh` | `copie_scr.sh` in plain text, to read what it does |
-| `source/splash.c`, `FontGen.cs`, `build_splash.ps1` | Source and build script of the install screen |
+| [Releases](../../releases) | The complete V2.0 stick package |
+| `source/v2.0/copie_scr.plain.sh` | Start script of the stick, in plain text |
+| `source/v2.0/chm.sh` | The V2.0 installer: checks, backup, write, uninstall |
+| `source/v2.0/chmpdc.c` | Reads the boot image and prepares the one with the PDC sounds |
+| `source/v2.0/start.sh`, `switch.sh`, `Chimes.xml`, `Chimes.manifest` | The Settings page |
+| `stick/`, other files in `source/` | **Old v1.0.1**, kept for reference. For V2.0 use the release zip |
+
+## Links
+- NBT style volume popup for CIC: https://www.spoolstreet.com/threads/cic-custom-volume-popup-nbt-style.11798/
 
 ## Disclaimer
 Use at your own risk. This is not affiliated with or endorsed by BMW. "BMW", "CIC" and "NBT" are used only to describe what the software works with.
 
-## License
+## Credits and license
+Original sound files, matched and level-adjusted for the CIC: **KClemente**. Thanks to everyone on SpoolStreet for testing and suggestions.
+
 Code: MIT, see [LICENSE](LICENSE). The sound files are BMW audio and are not covered by the MIT license.
 
 ### Third-party
-`stick/INSTMENU/instmenu` is based on the install menu of the CarPlay stick and is **not** covered by the MIT license: it is licensed under the PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0).
+`INSTMENU/instmenu` is based on the install menu of the CarPlay stick (modified) and is **not** covered by the MIT license: it is licensed under the PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0).
 
 Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
 Required Notice: Install menu by jmalm and scrypt_tokens
