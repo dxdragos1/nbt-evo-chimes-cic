@@ -60,6 +60,7 @@ This may be the last version, if no other bugs show up.
 Open an [Issue](../../issues) or reply in the forum thread, with your car model, CIC software version and `CHIMES.TXT` and `INSTMENU.TXT` from the stick. Do not post the `CHIMES/CAR` folder.
 
 ## Changelog
+- **V2.0, updated again** (same version, new zip): the G-series PDC sounds can now also be installed when you changed the start pictures in the boot image yourself (the spare picture may be a normal PNG followed by zeros; before: `REFUSED: ... is not a PNG as expected`). The log `CHIMES.TXT` says `chmpdc 1.1`.
 - **V2.0, build 2** (same name, new zip): fixes `CHIMES INSTALLED - PDC NOT (UNKNOWN FLASH TOOL)`. The check of the CIC's flash tool was too strict: on other software versions the same program only has another load address. If you got that message, download the zip again and install again. The log `CHIMES.TXT` of the new zip says `INSTALL 2.0 (build 2)`.
 - **V2.0**: chimes selectable in Settings > Chimes; BMW i, MINI and Rolls-Royce sets; G-series PDC sounds; Uninstall in the menu; DAB / Sirius moved to the hard disk to free flash; automatic install after 30 s; installs the chimes also when the install menu is not supported.
 - **v1.1.0** (forum only): all chime sets from the original sound files, by KClemente.
