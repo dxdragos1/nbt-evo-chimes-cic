@@ -1,4 +1,4 @@
-/* chmpdc 1.0 - NBT Evo Chimes for CIC. Reads the boot image of THIS CIC and prepares, in files, the same
+/* chmpdc 1.1 - NBT Evo Chimes for CIC. Reads the boot image of THIS CIC and prepares, in files, the same
    image with the G-series PDC sounds. It never writes to the flash: chm.sh writes the files it makes (its proven order).
      chmpdc IMG RAW SHOWN WAVDIR OUTDIR
    IMG    the boot image partition (/dev/fs0p2): image 1 at its start
@@ -356,8 +356,10 @@ P2 static int file_of(const char *name, u32 *d, u32 *off, u32 *size)
     return 0;
 }
 
-/* a PNG of n bytes: 0 = good (IHDR first, every CRC right, IEND at its end), 2 = it has our chunk already, -1 = not so */
-P2 static int png_ok(const u8 *p, u32 n)
+/* a PNG of n bytes: 0 = good (IHDR first, every CRC right, IEND at its end), 2 = it has our chunk already, -1 = not so.
+   pad: 1 = the PNG may be shorter than n when only zeros follow it (a start picture changed by the owner, filled up to the
+   old size); 3 is given back then */
+P3 static int png_ok(const u8 *p, u32 n, int pad)
 {
     static const u8 sig[8] = { 0x89, 'P', 'N', 'G', 13, 10, 26, 10 };
     u32 q = 8, len, first = 1;
@@ -370,7 +372,13 @@ P2 static int png_ok(const u8 *p, u32 n)
         if (first && (len != 13 || !same(p + q + 4, (const u8 *)"IHDR", 4))) return -1;
         first = 0;
         if (same(p + q + 4, (const u8 *)"prVt", 4)) return 2;
-        if (same(p + q + 4, (const u8 *)"IEND", 4)) return q + 12 + len == n ? 0 : -1;
+        if (same(p + q + 4, (const u8 *)"IEND", 4)) {
+            q += 12 + len;
+            if (q == n) return 0;
+            if (!pad) return -1;
+            while (q < n) if (p[q++]) return -1;
+            return 3;
+        }
         q += 12 + len;
     }
 }
@@ -433,7 +441,7 @@ P2 static int new_picture(u32 po, u32 ps)
     }
     q += chunk(t + q, "prVt", 0, padlen);
     q += chunk(t + q, "IEND", 0, 0);
-    if (q != ps || png_ok(t, ps) != 2) { free(t); NO("the new picture is not right\n"); }
+    if (q != ps || png_ok(t, ps, 0) != 2) { free(t); NO("the new picture is not right\n"); }
     cpy(ifs + po, t, ps);
     free(t);
     SAY("new picture: black %ux%u, deflate %u B, prVt %u B at 0x%x, G sounds 0x%x..0x%x\n", w, h, zl, padlen, padat, noff[0], put);
@@ -547,9 +555,10 @@ P3 static int run(char **argv)
     pic = i ? narrow : wide;
     po = i ? no_ : wo; ps = i ? nsz_ : ws;
     SAY("shown: %s; never shown: %s, %u B at 0x%x\n", i ? wide : narrow, pic, ps, po);
-    r = png_ok(ifs + po, ps);
+    r = png_ok(ifs + po, ps, 1);
     if (r == 2) NO("%s has a prVt chunk already (the G sounds, or another tool)\n", pic);
-    if (r != 0) NO("%s is not a PNG as expected\n", pic);
+    if (r == 3) SAY("%s: a changed picture, a whole PNG and then zeros\n", pic);
+    else if (r != 0) NO("%s is not a PNG as expected\n", pic);
     if (po < le32(ifs + 12) || po + ps > isz - 4) NO("picture position\n");
 
     /* 4. the PDC sounds: the 8 originals in the image, the 8 G ones */
@@ -659,7 +668,7 @@ P3 static int run(char **argv)
 
 P2 int main(int argc, char **argv)
 {
-    SAY("chmpdc 1.0\n");
+    SAY("chmpdc 1.1\n");
     if (argc != 6) { SAY("usage: chmpdc IMG RAW SHOWN WAVDIR OUTDIR\n"); return 2; }
     crc_init();
     return run(argv) ? 1 : 0;
