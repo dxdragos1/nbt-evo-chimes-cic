@@ -103,12 +103,6 @@ Use at your own risk. This is not affiliated with or endorsed by BMW. "BMW", "CI
 ## Credits and license
 Original sound files, matched and level-adjusted for the CIC: **KClemente**. Thanks to everyone on SpoolStreet for testing and suggestions.
 
-Code: MIT, see [LICENSE](LICENSE). The sound files are BMW audio and are not covered by the MIT license.
-
-### Third-party
-`INSTMENU/instmenu` is based on the install menu of the CarPlay stick (modified) and is **not** covered by the MIT license: it is licensed under the PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0). See `INSTMENU-NOTICE.md` in the zip.
-
-Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
-Required Notice: Install menu by jmalm and scrypt_tokens
+Code: MIT, see [LICENSE](LICENSE). The sound files (BMW audio) and `INSTMENU/instmenu` are not covered by the MIT license.
 
 Made by **dxdragos1**.
