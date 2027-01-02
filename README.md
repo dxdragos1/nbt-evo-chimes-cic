@@ -10,6 +10,10 @@ No coding, no E-Sys.
 > **Download:** [BMW-Chimes-V2.5-by-dxdragos1.zip](https://github.com/dxdragos1/nbt-evo-chimes-cic/releases/download/v2.5/BMW-Chimes-V2.5-by-dxdragos1.zip): the complete stick package (scripts + sounds), ready to use. It installs over the older versions.
 > Forum thread on SpoolStreet: https://www.spoolstreet.com/threads/11799/
 
+All my scripts are free and will stay free. If you enjoy them and want to support the work and testing behind them, you can buy me a coffee: https://revolut.me/dxdragos1
+
+Donations are completely optional and only support my own development time. They don't buy support, warranty or early access. Thank you!
+
 ## Important: the PDC on/off switch is gone (since V2.1)
 In V2.0, every PDC switch rewrote the CIC's boot flash while the iDrive was running, and one CIC was bricked by it. Writing the boot flash is too dangerous to do on every change, so the PDC sounds are written only once, at the install from the stick. The chimes are normal sound files and are safe to switch as often as you like. **If you have V2.0, please install V2.5.**
 
